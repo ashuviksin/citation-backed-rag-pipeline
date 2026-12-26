@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Citation-Backed RAG Pipeline — LinkedIn Carousel</title>
+<style>
+  @page { size: 1080px 1350px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; background: #0b1220; color: #f8fafc; }
+  .slide {
+    width: 1080px; height: 1350px; padding: 76px 78px;
+    page-break-after: always; position: relative;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: linear-gradient(160deg, #0b1220 0%, #111c33 58%, #0f172a 100%);
+    overflow: hidden;
+  }
+  .slide.light {
+    background: linear-gradient(160deg, #f8fafc 0%, #eef2ff 100%);
+    color: #0f172a;
+  }
+  .slide::before {
+    content: ""; position: absolute; right: -140px; top: -140px; width: 420px; height: 420px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(56,189,248,0.18), transparent 70%);
+  }
+  .slide.light::before {
+    background: radial-gradient(circle, rgba(37,99,235,0.10), transparent 70%);
+  }
+  .eyebrow {
+    font-size: 22px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+    color: #38bdf8; display: inline-flex; align-items: center; gap: 12px;
+  }
+  .light .eyebrow { color: #2563eb; }
+  .pill {
+    display: inline-block; padding: 10px 22px; border-radius: 999px;
+    border: 1px solid rgba(56,189,248,0.45); background: rgba(56,189,248,0.10);
+    font-size: 22px; font-weight: 600; color: #bae6fd; margin-right: 10px; margin-bottom: 10px;
+  }
+  .light .pill {
+    border-color: rgba(37,99,235,0.28); background: #dbeafe; color: #1e40af;
+  }
+  h1 { font-size: 74px; line-height: 1.07; font-weight: 800; letter-spacing: -0.025em; margin-top: 28px; }
+  h2 { font-size: 56px; line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; margin-top: 20px; }
+  .subtitle { font-size: 30px; line-height: 1.45; color: #cbd5e1; margin-top: 28px; max-width: 880px; }
+  .light .subtitle { color: #334155; }
+  .card {
+    background: rgba(255,255,255,0.055); border: 1px solid rgba(148,163,184,0.22);
+    border-radius: 24px; padding: 34px 36px; margin-top: 26px;
+  }
+  .light .card {
+    background: #ffffff; border: 1px solid #cbd5e1;
+    box-shadow: 0 12px 30px rgba(15,23,42,0.06);
+  }
+  .card h3 { font-size: 28px; margin-bottom: 12px; color: #38bdf8; }
+  .light .card h3 { color: #1d4ed8; }
+  .card p, .card li { font-size: 26px; line-height: 1.48; color: #e2e8f0; }
+  .light .card p, .light .card li { color: #1e293b; }
+  .card ul { padding-left: 30px; }
+  .card li { margin-bottom: 12px; }
+  pre {
+    background: #020617; border: 1px solid rgba(56,189,248,0.28); border-radius: 22px;
+    padding: 32px; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 22px;
+    line-height: 1.5; color: #a5f3fc; margin-top: 28px; white-space: pre-wrap;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px; }
+  .metric-box {
+    background: rgba(56,189,248,0.09); border: 1px solid rgba(56,189,248,0.35);
+    border-radius: 22px; padding: 30px; text-align: left;
+  }
+  .metric-val { font-size: 58px; font-weight: 800; color: #38bdf8; }
+  .metric-lbl { font-size: 22px; color: #cbd5e1; margin-top: 8px; line-height: 1.35; }
+  .flow { display: flex; flex-direction: column; gap: 18px; margin-top: 30px; }
+  .step {
+    display: flex; align-items: center; gap: 24px;
+    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 20px; padding: 26px 30px;
+  }
+  .step-num {
+    width: 60px; height: 60px; border-radius: 16px; background: #1d4ed8; color: #fff;
+    font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .step-text strong { display: block; font-size: 27px; color: #0f172a; }
+  .step-text span { font-size: 23px; color: #475569; }
+  .footer {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid rgba(148,163,184,0.28); padding-top: 26px; font-size: 22px; color: #94a3b8;
+  }
+  .light .footer { border-top-color: #cbd5e1; color: #475569; }
+  .footer strong { color: #f8fafc; }
+  .light .footer strong { color: #0f172a; }
+</style>
+</head>
+<body>
+
+<!-- Slide 1: Cover -->
+<section class="slide">
+  <div class="eyebrow">ARCHITECTURE WALKTHROUGH · 01 / 07</div>
+  <div>
+    <div style="margin-bottom: 18px;">
+      <span class="pill">LangChain</span>
+      <span class="pill">LangGraph</span>
+      <span class="pill">ChromaDB</span>
+      <span class="pill">RAG</span>
+    </div>
+    <h1>Building a<br/>Citation-Backed<br/>RAG Pipeline</h1>
+    <p class="subtitle">How to replace "confident hallucinations" with auditable, schema-validated answers for operational SOPs and merchant support.</p>
+  </div>
+  <div class="footer">
+    <div><strong>Ashutosh Vikram Singh</strong> · Generative AI Engineer</div>
+    <div>Swipe →</div>
+  </div>
+</section>
+
+<!-- Slide 2: The Problem -->
+<section class="slide light">
+  <div class="eyebrow">THE PROBLEM · 02 / 07</div>
+  <div>
+    <h2>Why naive RAG fails in operations</h2>
+    <div class="card">
+      <h3>1. Missing Provenance</h3>
+      <p>Ops teams cannot trust a policy answer without knowing <strong>which SOP, section, and line range</strong> backed it.</p>
+    </div>
+    <div class="card">
+      <h3>2. Weak Retrieval = Silent Guessing</h3>
+      <p>Without a relevance gate, LLMs answer out-of-scope questions using fuzzy lexical collisions instead of abstaining.</p>
+    </div>
+    <div class="card">
+      <h3>3. Free-Form Text Breaks Workflows</h3>
+      <p>Downstream APIs and support desks need strict JSON contracts—not prose paragraphs with invented references.</p>
+    </div>
+  </div>
+  <div class="footer">
+    <div><strong>Citation-Backed RAG</strong> · Reference Architecture</div>
+    <div>02 / 07</div>
+  </div>
+</section>
+
+<!-- Slide 3: Pipeline Architecture -->
+<section class="slide light">
+  <div class="eyebrow">SYSTEM DESIGN · 03 / 07</div>
+  <div>
+    <h2>Stateful 5-Step Pipeline</h2>
+    <div class="flow">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text"><strong>Section-Aware Chunking</strong><span>Preserves doc_id, section_title &amp; exact line ranges for auditability.</span></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text"><strong>Top-K Retrieval (ChromaDB)</strong><span>Semantic search returns ranked chunks + similarity scores.</span></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text"><strong>Relevance Gate</strong><span>Scores below calibrated threshold trigger safe abstention immediately.</span></div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text"><strong>Structured JSON Generation</strong><span>Prompt forces answer + citations[] + confidence + abstained flag.</span></div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-text"><strong>Citation Verifier</strong><span>Drops any cited chunk_id not present in the retrieved context set.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div><strong>LangGraph-style state machine</strong></div>
+    <div>03 / 07</div>
+  </div>
+</section>
+
+<!-- Slide 4: Structured JSON Contract -->
+<section class="slide">
+  <div class="eyebrow">AUDITABILITY · 04 / 07</div>
+  <div>
+    <h2>Enforce Strict JSON Outputs</h2>
+    <p class="subtitle">Every answer returns a machine-checkable contract so UI, Slack, or ticketing endpoints can verify citations automatically.</p>
+    <pre>{
+  "question": "When is an order logged as an SLA breach?",
+  "answer": "Any order exceeding 42 minutes from acceptance is flagged as an SLA breach. [sla_escalation::s1]",
+  "citations": [
+    {
+      "chunk_id": "sla_escalation::s1",
+      "doc_id": "sla_escalation",
+      "section_title": "Standard Delivery SLA Targets",
+      "lines": "L3-L4",
+      "quote": "Any order exceeding 42 minutes from acceptance..."
+    }
+  ],
+  "confidence": "high",
+  "abstained": false,
+  "abstention_reason": null
+}</pre>
+  </div>
+  <div class="footer">
+    <div><strong>Zero prose parsing · 100% traceable</strong></div>
+    <div>04 / 07</div>
+  </div>
+</section>
+
+<!-- Slide 5: Real Catch from Testing -->
+<section class="slide light">
+  <div class="eyebrow">ENGINEERING LESSON · 05 / 07</div>
+  <div>
+    <h2>Tune your relevance gate empirically</h2>
+    <p class="subtitle">In my synthetic portfolio demo, a single-word lexical collision nearly broke abstention:</p>
+    <div class="card">
+      <h3>Out-of-Scope Query</h3>
+      <p><em>"How do I deploy a Kubernetes <strong>cluster</strong> on AWS EKS?"</em></p>
+    </div>
+    <div class="card">
+      <h3>What Happened at threshold = 0.12</h3>
+      <p>It collided with <em>"<strong>cluster</strong> dispatch queue"</em> inside the SLA SOP (score <strong>0.1527</strong>) and answered incorrectly instead of abstaining.</p>
+    </div>
+    <div class="card">
+      <h3>Fix: Calibrate Against a Golden Set</h3>
+      <p>Answerable queries scored <strong>0.2201 – 0.5138</strong>. Raising the gate to <strong>0.20</strong> blocked the false match and lifted abstention accuracy to <strong>100%</strong> on the demo set.</p>
+    </div>
+  </div>
+  <div class="footer">
+    <div><strong>Measure thresholds — never guess them</strong></div>
+    <div>05 / 07</div>
+  </div>
+</section>
+
+<!-- Slide 6: Evaluation Harness -->
+<section class="slide">
+  <div class="eyebrow">EVALUATION CRITERIA · 06 / 07</div>
+  <div>
+    <h2>What to Measure Before Launch</h2>
+    <p class="subtitle">Metrics verified by the sanitized demo's 8-case synthetic golden test suite (including 2 out-of-scope refusal cases):</p>
+    <div class="grid2">
+      <div class="metric-box">
+        <div class="metric-val">100%</div>
+        <div class="metric-lbl">Retrieval Recall@3<br/>(6/6 answerable SOP queries)</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val">100%</div>
+        <div class="metric-lbl">Citation Coverage<br/>(valid chunk_id verified)</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val">100%</div>
+        <div class="metric-lbl">Abstention Accuracy<br/>(2/2 out-of-scope refused)</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val">0</div>
+        <div class="metric-lbl">Unverified Citations<br/>allowed into final output</div>
+      </div>
+    </div>
+    <div class="card">
+      <p><strong>Production Note:</strong> Synthetic golden sets validate pipeline logic in CI. Real launches require continuous monitoring on messy user queries, doc drift, and human-reviewed rubrics.</p>
+    </div>
+  </div>
+  <div class="footer">
+    <div><strong>CI-ready pytest evaluation harness</strong></div>
+    <div>06 / 07</div>
+  </div>
+</section>
+
+<!-- Slide 7: CTA -->
+<section class="slide">
+  <div class="eyebrow">SOURCE CODE &amp; CONNECT · 07 / 07</div>
+  <div>
+    <h1>Explore the<br/>Sanitized Demo</h1>
+    <p class="subtitle">Full Python repo with section-aware chunking, ChromaDB adapter, offline TF-IDF fallback, citation verifier, and pytest evaluation harness.</p>
+    <div class="card">
+      <h3>Inside the Repo</h3>
+      <ul>
+        <li><code>src/chunker.py</code> — Metadata &amp; line-range chunking</li>
+        <li><code>src/vector_store.py</code> — ChromaDB + offline fallback</li>
+        <li><code>src/pipeline.py</code> — Relevance gate &amp; citation verifier</li>
+        <li><code>src/evaluator.py</code> — Golden-set eval runner</li>
+      </ul>
+    </div>
+    <div style="margin-top: 34px;">
+      <span class="pill">GitHub: github.com/ashuviksin</span>
+      <span class="pill">ashuviksin@gmail.com</span>
+    </div>
+  </div>
+  <div class="footer">
+    <div><strong>Ashutosh Vikram Singh</strong> · linkedin.com/in/ashuviksin</div>
+    <div>Save &amp; Connect</div>
+  </div>
+</section>
+
+</body>
+</html>

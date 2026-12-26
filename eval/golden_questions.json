@@ -1,0 +1,50 @@
+[
+  {
+    "id": "Q1",
+    "question": "What documents must be verified before activating a merchant account?",
+    "expected_doc": "merchant_onboarding",
+    "should_abstain": false
+  },
+  {
+    "id": "Q2",
+    "question": "How long does go-live approval SLA take after catalog QA passes?",
+    "expected_doc": "merchant_onboarding",
+    "should_abstain": false
+  },
+  {
+    "id": "Q3",
+    "question": "What happens when a kitchen misses the 18 minute preparation check-in?",
+    "expected_doc": "sla_escalation",
+    "should_abstain": false
+  },
+  {
+    "id": "Q4",
+    "question": "When is an order logged as an SLA breach?",
+    "expected_doc": "sla_escalation",
+    "should_abstain": false
+  },
+  {
+    "id": "Q5",
+    "question": "What refund applies for missing or wrong items reported with photo evidence?",
+    "expected_doc": "refund_policy",
+    "should_abstain": false
+  },
+  {
+    "id": "Q6",
+    "question": "What minimum image resolution is required for menu thumbnails?",
+    "expected_doc": "catalog_qa",
+    "should_abstain": false
+  },
+  {
+    "id": "Q7",
+    "question": "What is the corporate employee paternity leave policy?",
+    "expected_doc": null,
+    "should_abstain": true
+  },
+  {
+    "id": "Q8",
+    "question": "How do I deploy a Kubernetes cluster on AWS EKS?",
+    "expected_doc": null,
+    "should_abstain": true
+  }
+]

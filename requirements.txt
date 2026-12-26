@@ -1,0 +1,7 @@
+pytest>=7.4
+python-dotenv>=1.0
+
+# Optional for live ChromaDB / LangChain / LangGraph execution:
+# chromadb>=0.5
+# langchain>=0.3
+# langgraph>=0.2
